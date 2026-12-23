@@ -24,7 +24,7 @@ dependencies:
   liquid_glass_renderer:
     git:
       url: https://github.com/russkakh-cmd/dvizh-liquid-glass-renderer.git
-      ref: 4271b89bcd60cda39349191aac27cf8006997327
+      ref: dcf27f0c25aa7221c43a19caaa1200b94be2ce7f
 
 dev_dependencies:
   flutter_test:

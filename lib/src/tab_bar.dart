@@ -1,4 +1,4 @@
-import 'dart:ui' show lerpDouble;
+import 'dart:ui' show ImageFilter, lerpDouble;
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
@@ -233,25 +233,15 @@ class _LiquidGlassTabBarState extends State<LiquidGlassTabBar> {
   Widget _restCapsule(BuildContext context, double glass) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final fade = 1 - glass;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        // Gray at 25% rather than white at 14%: the same gray on black, but
-        // it does not wash out colourful content behind the bar, so the
-        // selected color stays readable on top of it.
-        color: dark
-            ? const Color(0xFF909090).withValues(alpha: 0.25 * fade)
-            : Colors.black.withValues(alpha: 0.05 * fade),
-        borderRadius: BorderRadius.circular(_style.capsuleHeight / 2),
-        // No border: in light mode the shadow draws the edge, in dark mode the
-        // fill alone is enough (like iOS).
-        boxShadow: [
-          if (!dark)
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.06 * fade),
-              blurRadius: 5,
-              offset: const Offset(0, 1),
-            ),
-        ],
+    if (fade <= 0) return const SizedBox.shrink();
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(_style.capsuleHeight / 2),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 3 * fade, sigmaY: 3 * fade),
+        child: ColoredBox(
+          color: (dark ? const Color(0xFFAAAAAA) : const Color(0xFF808080))
+              .withValues(alpha: (dark ? 0.20 : 0.12) * fade),
+        ),
       ),
     );
   }
@@ -267,13 +257,12 @@ class _LiquidGlassTabBarState extends State<LiquidGlassTabBar> {
       settings: lgr.LiquidGlassSettings(
         // A clear lens; the resting fill below fades out at the same rate.
         glassColor: Colors.white.withValues(
-          alpha: lerpDouble(0, dark ? 0.05 : 0.18, glass)!,
+          alpha: lerpDouble(0, dark ? 0.04 : 0.10, glass)!,
         ),
         thickness: lerpDouble(0, 20, glass)!,
-        // No blur: the lens sits on top of the icon.
-        blur: 0,
-        chromaticAberration: lerpDouble(0, 0.15, glass)!,
-        lightIntensity: lerpDouble(0.1, 0.9, glass)!,
+        blur: lerpDouble(0, 1.6, glass)!,
+        chromaticAberration: lerpDouble(0, 0.04, glass)!,
+        lightIntensity: lerpDouble(0.05, 0.60, glass)!,
         refractiveIndex: lerpDouble(1.18, 1.32, glass)!,
         saturation: lerpDouble(1.0, 1.1, glass)!,
       ),
@@ -284,8 +273,8 @@ class _LiquidGlassTabBarState extends State<LiquidGlassTabBar> {
           shape: StadiumBorder(
             side: BorderSide(
               color: dark
-                  ? Colors.white.withValues(alpha: lerpDouble(0, 0.13, glass)!)
-                  : Colors.black.withValues(alpha: lerpDouble(0, 0.08, glass)!),
+                  ? Colors.white.withValues(alpha: lerpDouble(0, 0.065, glass)!)
+                  : Colors.black.withValues(alpha: lerpDouble(0, 0.04, glass)!),
             ),
           ),
           shadows: [
