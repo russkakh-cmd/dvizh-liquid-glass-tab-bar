@@ -239,8 +239,8 @@ class _LiquidGlassTabBarState extends State<LiquidGlassTabBar> {
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 3 * fade, sigmaY: 3 * fade),
         child: ColoredBox(
-          color: (dark ? const Color(0xFFAAAAAA) : const Color(0xFF808080))
-              .withValues(alpha: (dark ? 0.20 : 0.12) * fade),
+          color: (dark ? const Color(0xFF383838) : const Color(0xFF808080))
+              .withValues(alpha: (dark ? 0.72 : 0.12) * fade),
         ),
       ),
     );
@@ -260,7 +260,9 @@ class _LiquidGlassTabBarState extends State<LiquidGlassTabBar> {
           alpha: lerpDouble(0, dark ? 0.04 : 0.10, glass)!,
         ),
         thickness: lerpDouble(0, 20, glass)!,
-        blur: lerpDouble(0, 1.6, glass)!,
+        // The lens samples the icons above the already blurred bar surface.
+        // Let refraction shift those pixels without blurring the glyphs.
+        blur: 0,
         chromaticAberration: lerpDouble(0, 0.04, glass)!,
         lightIntensity: lerpDouble(0.05, 0.60, glass)!,
         refractiveIndex: lerpDouble(1.18, 1.32, glass)!,
