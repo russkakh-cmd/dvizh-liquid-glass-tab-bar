@@ -20,20 +20,19 @@ class GlassSurface extends StatelessWidget {
       child: CustomPaint(
         foregroundPainter: _EdgeHighlights(shape: shape, dark: dark),
         child: lgr.LiquidGlass.withOwnLayer(
+          fake: true,
           shape: shape,
           settings: lgr.LiquidGlassSettings(
             glassColor: dark
                 ? const Color(0xFF373737).withValues(alpha: 0.20)
                 : const Color(0xFFE2E2E2).withValues(alpha: 0.38),
-            // Wide edge refraction band — the "iOS 26" look on a large panel.
-            thickness: 32,
             // Light frost: content behind is recognisable as silhouettes.
             blur: 4.5,
-            // The shader boosts saturation after tinting; on a dark bar 1.8
-            // makes colourful content glow.
+            chromaticAberration: 0,
             saturation: dark ? 1.0 : 1.1,
-            lightIntensity: dark ? 0.04 : 0.25,
-            ambientStrength: 0.10,
+            // The foreground painter provides the upper and lower highlights.
+            lightIntensity: 0,
+            ambientStrength: 0,
           ),
           child: dark
               // On black the native bar is dark gray, not black.
